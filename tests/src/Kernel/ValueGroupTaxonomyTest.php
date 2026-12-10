@@ -68,6 +68,7 @@ class ValueGroupTaxonomyTest extends KernelTestBase {
       'na_record_fallback' => 'fallback',
       'na_record_modifier' => 'modifiers',
       'na_record_provider' => 'providers',
+      'na_render_bubble_value' => 'providers',
       'na_test_provider' => 'providers',
       'number' => 'modifiers',
       'page_title' => 'providers',

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Drupal\Tests\neo_alchemist\Kernel;
 
 use Drupal\entity_test\Entity\EntityTest;
+use Drupal\Core\Render\BubbleableMetadata;
+use Drupal\Core\Render\RenderContext;
 use Drupal\field\Entity\FieldConfig;
+use Drupal\neo_alchemist_test\Plugin\ComponentValue\TestRenderBubbleValue;
 use Drupal\neo_alchemist\Plugin\DataType\ComponentTreeStructure;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
@@ -138,6 +141,41 @@ class PageHeadingTest extends HybridFieldKernelTestBase {
     $item = $entity->get(static::FIELD_NAME)->first();
     $this->assertTrue($pageHeading->isPageField($item), 'The full view mode renders the field, so its preview is page content.');
     $this->assertNull($pageHeading->claim($item), 'A tree not rendered as page content claims nothing.');
+  }
+
+  /**
+   * What a value provider bubbles while the walk resolves it reaches the page.
+   *
+   * The walk resolves the tree ahead of its render, in a render context of its
+   * own, and the values it resolves are kept, so the render never bubbles them
+   * again. The tree's build carries the walk's metadata instead: the cache
+   * tag, the max-age and the placeholder, exactly as a tree that is not walked
+   * (the teaser) bubbles them from its own render.
+   */
+  public function testWalkBubblesWhatItResolves(): void {
+    $this->createFixtureComponent('na_heading_bubble');
+    $this->config('neo_alchemist.neo_component.na_heading_bubble')
+      ->set('settings.props.note.plugins.note', [
+        'na_render_bubble_value' => ['id' => 'na_render_bubble_value', 'settings' => []],
+      ])
+      ->save();
+    $this->resetFieldCaches('na_heading_bubble');
+    $props = $this->headingProps('Bubbled');
+    foreach (['full', 'teaser'] as $viewMode) {
+      $entity = $this->entityWithTree(['bubble' => ['na_heading_bubble', $props]]);
+      $build = $this->container->get('entity_type.manager')->getViewBuilder('entity_test')->view($entity, $viewMode);
+      $renderer = $this->container->get('renderer');
+      $html = (string) $renderer->executeInRenderContext(new RenderContext(), function () use ($renderer, &$build) {
+        return $renderer->render($build);
+      });
+      $this->assertSame($viewMode === 'full' ? ['Bubbled'] : [], $this->headings($html, 'h1'), "Premise ($viewMode): the heading is the H1 only on the page.");
+      $this->assertStringContainsString('BUBBLED NOTE', $html, "Premise ($viewMode): the note resolved.");
+      $metadata = BubbleableMetadata::createFromRenderArray($build);
+      $this->assertContains(TestRenderBubbleValue::CACHE_TAG, $metadata->getCacheTags(), "The bubbled cache tag reaches the $viewMode build.");
+      $this->assertSame(TestRenderBubbleValue::MAX_AGE, $metadata->getCacheMaxAge(), "The bubbled max-age reaches the $viewMode build.");
+      $callbacks = array_map(fn(array $placeholder) => $placeholder['#lazy_builder'][0] ?? NULL, $metadata->getAttachments()['placeholders'] ?? []);
+      $this->assertContains(TestRenderBubbleValue::LAZY_BUILDER, $callbacks, "The bubbled placeholder reaches the $viewMode build.");
+    }
   }
 
   /**

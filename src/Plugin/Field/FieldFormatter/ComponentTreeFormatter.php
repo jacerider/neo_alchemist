@@ -60,7 +60,9 @@ class ComponentTreeFormatter extends FormatterBase {
     // mode in the same request.
     $this->pageHeading->setPageContent($items[0], $this->viewMode === 'full');
     // This field type is single-cardinality: delta 0 is rendered.
-    return [$items[0]->toRenderable()];
+    $build = $items[0]->toRenderable();
+    $this->pageHeading->applyWalkTo($items[0], $build);
+    return [$build];
   }
 
 }

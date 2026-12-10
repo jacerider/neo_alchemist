@@ -7,6 +7,7 @@ namespace Drupal\neo_alchemist;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\Entity\EntityViewDisplay;
+use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\Core\Render\RenderContext;
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
@@ -59,7 +60,7 @@ final class PageHeading {
   /**
    * Each walked tree's first qualifying heading, and the walk's metadata.
    *
-   * @var \WeakMap<\Drupal\neo_alchemist\Plugin\Field\FieldType\ComponentTreeItem, array{0: ?string, 1: \Drupal\Core\Cache\CacheableMetadata}>
+   * @var \WeakMap<\Drupal\neo_alchemist\Plugin\Field\FieldType\ComponentTreeItem, array{0: ?string, 1: \Drupal\Core\Render\BubbleableMetadata}>
    */
   private \WeakMap $walks;
 
@@ -214,6 +215,30 @@ final class PageHeading {
   }
 
   /**
+   * Carries what a tree's walk bubbled onto the tree's build.
+   *
+   * The walk resolves the tree's components ahead of its render, in a render
+   * context of its own, and the resolved values are kept: a value provider
+   * that renders while it resolves (a view column) bubbles its cache tags,
+   * max-age and placeholders into the walk, not into the tree's render. The
+   * build that prints those values takes them back here. A tree never walked
+   * is left as it is.
+   *
+   * @param \Drupal\neo_alchemist\Plugin\Field\FieldType\ComponentTreeItem $item
+   *   The tree.
+   * @param array $build
+   *   The tree's render array.
+   */
+  public function applyWalkTo(ComponentTreeItem $item, array &$build): void {
+    if (!isset($this->walks[$item])) {
+      return;
+    }
+    BubbleableMetadata::createFromRenderArray($build)
+      ->merge($this->walks[$item][1])
+      ->applyTo($build);
+  }
+
+  /**
    * The tag a heading renders.
    *
    * Asked by every heading with text as it renders. During a walk, a heading
@@ -297,14 +322,19 @@ final class PageHeading {
    * there. They resolve in a render context of their own, as a value provider
    * may render while it resolves.
    *
-   * @return array{0: ?string, 1: \Drupal\Core\Cache\CacheableMetadata}
-   *   The qualifying heading's key, and the walk's cacheability.
+   * What they bubble while resolving is kept with the walk rather than lost
+   * with its render context: the values are kept too, so the tree's render
+   * will not bubble it again. See ::applyWalkTo().
+   *
+   * @return array{0: ?string, 1: \Drupal\Core\Render\BubbleableMetadata}
+   *   The qualifying heading's key, and the walk's render metadata: its
+   *   cacheability and the attachments (placeholders included) it bubbled.
    */
   private function walk(ComponentTreeItem $item): array {
     if (isset($this->walks[$item])) {
       return $this->walks[$item];
     }
-    $cacheability = new CacheableMetadata();
+    $cacheability = new BubbleableMetadata();
     if ($this->walking) {
       // A tree reached while another is walked (nothing does today) does not
       // take part rather than start a second walk part way through.

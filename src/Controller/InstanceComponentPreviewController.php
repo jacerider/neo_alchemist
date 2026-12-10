@@ -234,6 +234,7 @@ final class InstanceComponentPreviewController extends ControllerBase {
       $component?->setInspected(TRUE);
     }
     $build['components'] = $neo_field->toRenderable();
+    $this->pageHeading->applyWalkTo($neo_field, $build['components']);
     if ($inspect !== NULL && isset($component)) {
       $build['#attached']['drupalSettings']['neoAlchemist']['propMap'] = PreviewPropMapBuilder::build($component, $component->toRenderable(routeMatch: $this->routeMatch));
     }

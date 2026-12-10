@@ -1,0 +1,18 @@
+$schema: 'https://git.drupalcode.org/project/drupal/-/raw/10.1.x/core/modules/sdc/src/metadata.schema.json'
+name: 'NA heading bubble fixture'
+description: >
+  A heading that can be the page's H1 beside a note whose value provider
+  renders while it resolves (na_render_bubble_value), as a view column does.
+  The page-heading walk resolves the note ahead of the render.
+status: stable
+neo: true
+props:
+  type: object
+  properties:
+    heading:
+      type: heading
+      title: Heading
+      examples: {}
+    note:
+      type: string
+      title: Note
