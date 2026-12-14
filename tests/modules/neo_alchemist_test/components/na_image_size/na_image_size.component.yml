@@ -1,0 +1,24 @@
+$schema: 'https://git.drupalcode.org/project/drupal/-/raw/10.1.x/core/modules/sdc/src/metadata.schema.json'
+name: 'NA image size fixture'
+description: >
+  A keyed image size, which a template is handed as an object, and one with no
+  styles, which it is handed as an empty array.
+status: stable
+neo: true
+props:
+  type: object
+  properties:
+    size:
+      type: image_size
+      title: Size
+      default: { value: wide }
+      styles:
+        wide:
+          label: Wide
+          value:
+            op: focal
+            width: 1600
+            height: 900
+    unstyled:
+      type: image_size
+      title: Unstyled

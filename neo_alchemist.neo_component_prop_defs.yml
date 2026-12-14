@@ -866,7 +866,10 @@ scheme:
 image_size:
   title: Image Size
   description: The size of the images.
-  type: array
+  # A template is handed the size keyed by its operation
+  # (`focal: {width, height}`), which JSON Schema calls an object, or an empty
+  # array without one. Core allowed every prop to be an object until 11.5.
+  type: [array, object]
 
 style:
   title: Style
