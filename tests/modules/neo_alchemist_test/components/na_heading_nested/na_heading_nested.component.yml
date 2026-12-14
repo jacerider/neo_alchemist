@@ -1,0 +1,28 @@
+$schema: 'https://git.drupalcode.org/project/drupal/-/raw/10.1.x/core/modules/sdc/src/metadata.schema.json'
+name: 'NA Heading Nested'
+status: stable
+description: 'A section heading beside an array prop whose items carry headings.'
+neo: true
+props:
+  type: object
+  properties:
+    heading:
+      type: heading
+      title: 'Heading'
+      examples:
+        title: 'Our Story'
+    items:
+      type: array
+      title: 'Items'
+      examples:
+        - heading:
+            title: 'First Item'
+        - heading:
+            title: 'Last Item'
+      items:
+        type: object
+        title: 'Item'
+        properties:
+          heading:
+            type: heading
+            title: 'Heading'

@@ -1,0 +1,4 @@
+<div{{ attributes }}>
+  {% if heading %}<{{ heading.tag }}>{{ heading.title }}</{{ heading.tag }}>{% endif %}
+  {% for item in items %}<p>{{ item.heading.title }}</p>{% endfor %}
+</div>

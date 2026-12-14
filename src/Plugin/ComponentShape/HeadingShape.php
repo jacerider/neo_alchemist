@@ -98,11 +98,17 @@ class HeadingShape extends ObjectShape {
     // the resolved anchor rather than on $isEmpty. A heading with neither text
     // nor anchor used to emit a bare `id=""` plus a scroll offset for a target
     // that does not exist.
-    if ($anchor !== '') {
+    // The component's own heading names the component. A heading inside another
+    // prop (a card, an era of a timeline) only stands in when nothing has: it
+    // used to win, so a section's id was its last item's title and changed
+    // whenever an item was added. Props resolve in schema order, so the
+    // component's own heading also replaces one set by an item before it.
+    $isNested = $this->getParentShape() !== NULL;
+    if ($anchor !== '' && !($isNested && $attributes->hasAttribute('id'))) {
       $attributes->setAttribute('id', $anchor);
       $attributes->addClass('scroll-mt-neo');
     }
-    if ($value['title'] ?? NULL) {
+    if (($value['title'] ?? NULL) && !($isNested && $attributes->hasAttribute('data-component-title'))) {
       $attributes->setAttribute('data-component-title', $value['title']);
     }
     // Hand Twig an empty value when there is no text, so a template can guard

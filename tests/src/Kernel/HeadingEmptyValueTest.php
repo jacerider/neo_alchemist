@@ -279,6 +279,31 @@ class HeadingEmptyValueTest extends KernelTestBase {
   }
 
   /**
+   * A heading inside an item never takes the component's id from its own one.
+   *
+   * Whichever prop resolves first: an item's heading used to overwrite the id,
+   * so a section answered to its last item's title and the anchor changed when
+   * an item was added. With no heading of its own the component takes the first
+   * item's.
+   */
+  public function testNestedHeadingLeavesTheComponentIdAlone(): void {
+    $shapes = $this->buildComponent('na_heading_nested')->getPropShapes();
+
+    foreach ([['heading', 'items'], ['items', 'heading']] as $order) {
+      $attributes = new Attribute();
+      foreach ($order as $prop) {
+        $shapes[$prop]->getPropValue($attributes);
+      }
+      $this->assertSame('our-story', (string) $attributes->offsetGet('id'));
+      $this->assertSame('Our Story', (string) $attributes->offsetGet('data-component-title'));
+    }
+
+    $attributes = new Attribute();
+    $shapes['items']->getPropValue($attributes);
+    $this->assertSame('first-item', (string) $attributes->offsetGet('id'));
+  }
+
+  /**
    * An authored anchor keeps the component linkable even with no heading text.
    *
    * The value still collapses — there is nothing to render — but the id is

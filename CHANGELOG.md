@@ -1,5 +1,16 @@
 # Changelog
 
+## A heading inside an item no longer takes the section's id
+
+**A section's `id` was its last item's title.** Every heading set the component root's `id` and
+`data-component-title`, the ones inside array items included, so the last one won: a timeline
+headed "Our Story" answered to `#an-italian`, its last era, and the anchor changed whenever an item
+was added. The component's own heading now names it. A component with no heading of its own takes
+its first item's, where it used to take the last.
+
+**Upgrading:** a link to an anchor made from an item's title (`/#an-italian`) must now use the
+section's own title (`/#our-story`).
+
 ## "Format as Date" shows a date field's time in the site's timezone
 
 **Times from a datetime or daterange field were off by the site's UTC offset.** Those fields store
