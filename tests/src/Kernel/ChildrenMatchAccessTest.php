@@ -234,6 +234,24 @@ class ChildrenMatchAccessTest extends KernelTestBase {
   }
 
   /**
+   * A group that never had items is kept: nothing was filtered out of it.
+   *
+   * A blank reference is the author's choice (a text-only group), not the
+   * result of the published or access policy, so "drop when empty" leaves it.
+   */
+  public function testDropEmptyKeepsParentWhoseListWasNeverFilled(): void {
+    $dropped = $this->groupsJson($this->buildComponent(TRUE, TRUE, [
+      'GROUP NEVER FILLED' => [],
+      'GROUP EMPTIED' => [self::FORBIDDEN],
+      'GROUP KEPT' => ['ITEM OPEN'],
+    ]));
+
+    $this->assertStringContainsString('GROUP NEVER FILLED', $dropped, 'A group with no items to begin with stays.');
+    $this->assertStringNotContainsString('GROUP EMPTIED', $dropped, 'A group whose items were all filtered out is still dropped.');
+    $this->assertStringContainsString('GROUP KEPT', $dropped);
+  }
+
+  /**
    * With everything filtered away, a prop_value rule hides the component.
    */
   public function testPropValueHidesTheComponentWhenEverythingIsFiltered(): void {

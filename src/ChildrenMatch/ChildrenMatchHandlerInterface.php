@@ -110,4 +110,23 @@ interface ChildrenMatchHandlerInterface {
    */
   public function removeChildWhenAbsent(): bool;
 
+  /**
+   * Whether this child had nothing to resolve before any filtering ran.
+   *
+   * "Drop the item when this is empty" exists to remove an item whose nested
+   * list was emptied by the published or view-access policy. An item whose
+   * source was empty from the start (a reference field left blank, so the
+   * item is text-only on purpose) was never filtered, and must stay. A
+   * handler that can tell the two apart says so here; the mapper skips the
+   * drop when this returns TRUE.
+   *
+   * @param \Drupal\neo_alchemist\ChildrenMatch\ChildrenMatchField $field
+   *   The child being filled for one entity.
+   *
+   * @return bool
+   *   TRUE when the source held nothing at all, so an empty value is the
+   *   author's choice rather than the result of filtering.
+   */
+  public function isSourceEmpty(ChildrenMatchField $field): bool;
+
 }
