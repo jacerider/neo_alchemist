@@ -1,5 +1,20 @@
 # Changelog
 
+## "Drop the item when this is empty" keeps an item whose reference was left blank
+
+**Text-only items disappeared.** The option is meant to remove an item whose nested list was
+emptied by the published or view-access policy, but it could not tell that apart from a reference
+field the author never filled. A course coursework entry with a description and no attached items,
+for example, was dropped, and when every entry in a module was like that, the whole module went
+with it. A followed reference (`_reference~field`) now drops its item only when the field pointed
+at something and all of it was filtered out; a reference with nothing in it keeps its item.
+
+Handlers gain `ChildrenMatchHandlerInterface::isSourceEmpty()`. `ChildrenMatchHandlerBase` returns
+`FALSE`, so a handler that extends it keeps today's behavior.
+
+**Upgrading:** a handler that implements `ChildrenMatchHandlerInterface` directly, without
+extending `ChildrenMatchHandlerBase`, must add `isSourceEmpty()`.
+
 ## A heading inside an item no longer takes the section's id
 
 **A section's `id` was its last item's title.** Every heading set the component root's `id` and

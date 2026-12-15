@@ -84,4 +84,18 @@ final class ChildrenMatchReferenceHandler extends ChildrenMatchHandlerBase {
     return NULL;
   }
 
+  /**
+   * {@inheritdoc}
+   *
+   * A reference field that points at nothing was left blank by the author,
+   * so an item built on it is text-only on purpose and "drop when empty" must
+   * not remove it. Only a list that HAD entities, all of them then filtered
+   * out, counts as emptied.
+   */
+  public function isSourceEmpty(ChildrenMatchField $field): bool {
+    $entityKey = explode('~', $field->settings['field'] ?? '')[1] ?? '';
+    $referenceField = $this->matcherReference->getReferenceField($field->entity, $entityKey, $field->shape->getCacheableMetadata());
+    return !$referenceField || !$referenceField->referencedEntities();
+  }
+
 }
