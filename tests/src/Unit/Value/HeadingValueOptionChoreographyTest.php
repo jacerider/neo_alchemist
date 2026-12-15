@@ -326,13 +326,29 @@ class HeadingValueOptionChoreographyTest extends UnitTestCase {
   }
 
   /**
-   * The Hide setting locks the heading itself rather than a sub-prop.
+   * The Hide setting starts the heading itself hidden, rather than a sub-prop.
    */
-  public function testHideLocksTheHeadingItself(): void {
+  public function testHideStartsTheHeadingItselfHidden(): void {
     $options = $this->onShapeInit(['hide' => TRUE]);
 
-    $this->assertTrue($this->emptyOption->isLocked());
+    $this->assertTrue($this->emptyOption->isEnabled());
     $this->assertSame([], $options->toArray(), 'Hiding the heading says nothing about its sub-props.');
+  }
+
+  /**
+   * An editor's `Show` outlasts the Hide setting.
+   *
+   * Hide is "hidden by default". It used to lock the option instead, so the
+   * `Show` the editor is offered saved a value the lock then overrode: the
+   * heading never came back. The saved option is applied after providers run,
+   * which is the order replayed here.
+   */
+  public function testAnEditorCanShowAHeadingHiddenByDefault(): void {
+    $this->onShapeInit(['hide' => TRUE]);
+
+    $this->assertNull($this->emptyOption->isLocked());
+    $this->emptyOption->setValue(FALSE, 'Saved by the editor.');
+    $this->assertFalse($this->emptyOption->isEnabled());
   }
 
   /**

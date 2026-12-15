@@ -457,7 +457,13 @@ final class HeadingValue extends ComponentValuePluginBase implements ContainerFa
     }
 
     if ($this->configuration['hide']) {
-      $shape->getOptionEmpty()->setLockedValue(TRUE, 'Heading hidden by Heading value provider.');
+      // A starting state, not a lock: "hidden by default" is what the setting
+      // promises, and the editor offers `Show` on it. Locking it made that
+      // press a no-op — the choice was saved, then the lock overrode it on
+      // every rebuild, so the heading never came back. Providers run before
+      // ComponentShapePluginBase::initOptions(), which overlays any option an
+      // editor saved, so this value only holds until someone chooses.
+      $shape->getOptionEmpty()->setValue(TRUE, 'Heading hidden by default by Heading value provider.');
     }
 
     $options = $shape->getNestedOptionMap();
