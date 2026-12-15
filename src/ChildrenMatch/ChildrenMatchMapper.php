@@ -580,7 +580,7 @@ class ChildrenMatchMapper {
       $form['drop_empty'] = [
         '#type' => 'checkbox',
         '#title' => $this->t('Drop the item when this is empty'),
-        '#description' => $this->t('Leave the whole item out when this property resolves to nothing — for example a nested list whose entities were all filtered out.'),
+        '#description' => $this->t('Leave the whole item out when this property resolves to nothing — for example a nested list whose entities were all filtered out. A reference left blank by the author keeps its item.'),
         '#default_value' => !empty($configuration['drop_empty']),
         '#weight' => 100,
       ];
@@ -716,7 +716,7 @@ class ChildrenMatchMapper {
             if ($handler) {
               $context = new ChildrenMatchField($shapeId, $shapeName, $delta, $shape, $entity, $settings, $published, $access);
               $value = $handler->fetch($context, $this, $source);
-              if (!empty($settings['drop_empty']) && self::isDropEmpty($value)) {
+              if (!empty($settings['drop_empty']) && self::isDropEmpty($value) && !$handler->isSourceEmpty($context)) {
                 $drop = TRUE;
                 break;
               }

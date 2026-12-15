@@ -40,4 +40,11 @@ abstract class ChildrenMatchHandlerBase implements ChildrenMatchHandlerInterface
     return FALSE;
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function isSourceEmpty(ChildrenMatchField $field): bool {
+    return FALSE;
+  }
+
 }
