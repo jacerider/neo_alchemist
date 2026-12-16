@@ -30,12 +30,10 @@ The `machine_name` MUST match the folder and file names. Use snake_case (e.g. `c
 
 > **Favor Tailwind utilities in the `.twig`; treat `<machine_name>.css` as a last resort.**
 > Layout, spacing, sizing, color (scheme utilities like `text-accent-500`, `bg-primary`,
-> `border-primary-600`), typography — including arbitrary values like `text-[0.62rem]`,
-> `tracking-[0.34em]`, `aspect-[5/4]`, `basis-[calc((100%_-_5rem)/5)]` (use `_` for the
-> spaces a value needs) — and **interaction states** (`hover:`, `group` + `group-hover:`,
-> `focus-visible:`, `disabled:`, `motion-reduce:`) all have utilities. Write them as
+> `border-primary-600`), typography and **interaction states** (`hover:`, `group` +
+> `group-hover:`, `focus-visible:`, `disabled:`, `motion-reduce:`) all have utilities. Write them as
 > classes; drive per-element hover choreography with `group`/`group-hover:` on the card,
-> not a `.css` `:hover` rule. Reach for a component `.css` file **only** for what
+> not a `.css` `:hover` rule. Pick each class by the rule in "Core classes first" below. Reach for a component `.css` file **only** for what
 > genuinely has no utility: `@keyframes`, gradient overlays, exact-value `box-shadow`s,
 > scrollbar hiding, `::before`/`::after` decorative content, and styling nested
 > elements inside markup you don't hand-write. (The `<img>` from `neo_image_style()` is
@@ -46,24 +44,36 @@ The `machine_name` MUST match the folder and file names. Use snake_case (e.g. `c
 > component `.css`, convert it to utilities. See [hero_video](web/themes/front/components/hero_video/hero_video.css) —
 > its `.css` is just keyframes/gradients/exact shadows; all layout is utilities in the twig.
 
-> **Tailwind version: v4** (the neo build runs Tailwind CSS 4). This matters for
-> sizing: v4's spacing scale is **dynamic** — `--spacing` is `0.25rem` and any
-> integer generates a utility on demand, `w-<n>` → `calc(var(--spacing) * n)`.
-> So a size that lands on the 4px grid should **always** use the numeric class and
-> **never** an arbitrary value — small sizes too: `w-6` (24px) not `w-[24px]`,
-> `size-8` (32px) not `size-[32px]`, `h-135` (540px) not `h-[540px]`, `w-130`
-> (520px) not `w-[520px]`, `w-105` (420px), `w-65` (260px). To convert, divide the
-> px by 4 (`24 / 4 = 6`, `540 / 4 = 135`). Numeric classes are rem-based (scale with
-> root font-size) and stay on the design grid; prefer them for
-> widths/heights/padding/margins/gaps. An arbitrary `w-[…]` / `h-[…]` / `p-[…]` /
-> `gap-[…]` is a **last resort** — treat one as a smell that a scale step was
-> missed, and convert it (`w-[16px]`→`w-4`, `mt-[12px]`→`mt-3`) unless the value is
-> genuinely off-grid.
-> **Reserve arbitrary `[...]` values for genuinely off-grid values** that have no
-> scale step: sub-step font sizes (`text-[0.62rem]`), em letter-spacing
-> (`tracking-[0.34em]`), unitless line-heights (`leading-[1.15]`), custom
-> transition timings (`duration-[1.2s]`), aspect ratios (`aspect-[4/3]`), and
-> `calc()` (`basis-[calc((100%_-_5rem)/5)]`). (This is Tailwind v4, so the color
+> **Core classes first: an arbitrary value only when no core class is close.**
+> Before writing any `[...]` value, look for the nearest core class and use it when it
+> is within about 5% (or under half a pixel for spacing). Arbitrary values are allowed,
+> but only for values with no close core class. Do not copy an arbitrary value from an
+> existing component without checking it: older templates hold many that a core class
+> covers.
+>
+> | Arbitrary | Use instead | Core scale |
+> |---|---|---|
+> | `text-[0.62rem]`, `text-[0.7rem]`, `text-[0.72rem]` | `text-3xs`, `text-2xs`, `text-xs` | `3xs` .625 · `2xs` .6875 (neo) · `xs` .75 · `sm` .875 · `base` 1 · `lg` 1.125 · `xl` 1.25 · `2xl` 1.5 · `3xl` 1.875 · `4xl` 2.25 · `5xl` 3 · `6xl` 3.75 rem |
+> | `leading-[1.02]`, `leading-[1.6]` | `leading-none`, `leading-relaxed` | `none` 1 · `tight` 1.25 · `snug` 1.375 · `normal` 1.5 · `relaxed` 1.625 · `loose` 2 |
+> | `tracking-[0.05em]`, `tracking-[0.1em]` | `tracking-wider`, `tracking-widest` | `tight` −.025 · `wide` .025 · `wider` .05 · `widest` .1 em |
+> | `mt-[0.7rem]`, `size-[46px]`, `max-w-[14rem]` | `mt-2.75`, `size-11.5`, `max-w-56` | spacing: px ÷ 4 (or rem × 4), in steps of 0.25 |
+> | `z-[2]`, `duration-[600ms]`, `scale-[1.04]` | `z-2`, `duration-600`, `scale-104` | any integer |
+> | `aspect-[4/5]`, `max-w-[90%]` | `aspect-4/5`, `max-w-9/10` | any fraction |
+> | `text-[#c8a961]`, `bg-[rgb(var(--color-shadow-950))]` | `text-accent-fixed-500`, `bg-shadow-950` | the palette, when a shade matches closely (`-fixed-` for one that must not follow the scheme). Fixed white stays `[#fff]`: `white` follows the scheme |
+>
+> v4's spacing scale is **dynamic**: `--spacing` is `0.25rem` and any multiple of 0.25
+> generates a utility on demand, `w-<n>` → `calc(var(--spacing) * n)`. So a size on or
+> near the 4px grid **always** uses the numeric class, small sizes too: `w-6` (24px) not
+> `w-[24px]`, `h-135` (540px) not `h-[540px]`. Numeric classes are rem-based (they scale
+> with root font-size) and stay on the design grid.
+>
+> **When no core class is close, an arbitrary value is correct.** Typical cases: wide
+> caps letter-spacing (`tracking-[0.3em]`, where core stops at `widest` 0.1em), a size
+> between steps (`text-[1.35rem]`, 7% from `xl`), a fluid `clamp()` size, a
+> `calc()` width (`basis-[calc((100%_-_5rem)/5)]`, use `_` for the spaces a value needs),
+> a custom grid template (`lg:grid-cols-[248px_1fr]`), an em-relative value
+> (`text-[0.7em]`), or a vh/svh height. Don't snap these to a distant step, and don't
+> invent a site utility just to avoid the brackets. (This is Tailwind v4, so the color
 > theme is JS-registered, not `@theme` — see the neo-build skill.)
 
 ## The `.component.yml` file
@@ -1401,7 +1411,7 @@ resolved colors — see "Finding this site's real colors"). All tabular commands
 - **Dynamic Tailwind class names never compile.** The build only emits classes that appear **literally** in scanned source — `bg-{{ color }}-500`, `'text-' ~ tone`, or classes assembled in JS produce nothing in the CSS. Enumerate full class names (in the yml `styles:` values, a Twig mapping, or a comment), or use inline CSS variables for genuinely data-driven color: `style="background-color: rgb(var(--color-{{ pallet }}-500))"` works because the *variables* always exist.
 - **Hardcoding one scheme's colors** (e.g. `bg-neutral-0`) on a component meant to be recolored — use `bg-default` for the surface and let text/borders adapt automatically so the `scheme` prop can recolor it.
 - **Coloring links or buttons by hand** — `text-primary-600` on an `<a>`, or a "button" built from `bg-primary text-white` utilities, breaks under other schemes: numbered shades never adapt (only the bare role tokens are contrast-picked), and `text-white` is really scheme-reactive `neutral-0` (dark in a dark scheme). Bare `<a>` elements and the `.btn*` classes are contrast-managed per scheme, hover states included — and when you do need explicit classes, `text-primary hover:text-primary-hover` and `text-link hover:text-link-hover` are the adaptive pairs; on a hand-painted fill the legible ink is the `-content` pairing, not `text-white`. See "Token semantics that trip authors".
-- **Overloading the component `.css`.** Layout, spacing, color, sizing, and hover states all have Tailwind utilities — put them in the `.twig` (use arbitrary values like `text-[0.62rem]`/`basis-[calc((100%_-_5rem)/5)]` for off-scale numbers, and `group`/`group-hover:` for per-element hover). A `.css` full of `display:flex` / `padding` / `color` / `:hover` is a smell; the file is only for what has no utility (keyframes, gradient overlays, exact shadows, scrollbar-hide, `::after` content, styling a generated `<img>`).
+- **Overloading the component `.css`.** Layout, spacing, color, sizing, and hover states all have Tailwind utilities — put them in the `.twig` (use the nearest core class for a number, an arbitrary value only when none is close, such as `basis-[calc((100%_-_5rem)/5)]`; and `group`/`group-hover:` for per-element hover). A `.css` full of `display:flex` / `padding` / `color` / `:hover` is a smell; the file is only for what has no utility (keyframes, gradient overlays, exact shadows, scrollbar-hide, `::after` content, styling a generated `<img>`).
 - **Transform dimensions far larger than the slot ever renders** — every number in a `neo_image_style()` call or an `image_size` style is a real file the browser downloads, so derive it from the **widest CSS width the image can occupy**, never from a round number that "looks safe". Do the arithmetic: `container-content` tops out at a **1504px content box** (96rem max-width − 2 × 1rem gutters), so a full-bleed image maxes at 1504 and a column maxes at 1504 × its width fraction — `lg:w-[58%]` → ~872px, `lg:w-[46%]` → ~692px, `lg:max-w-145` → 580px. The house convention for large images is **≈1× that width** (callout_s1 ships 1400 for 1504, list_s2 900 for 872, media_s1 1600 for 1504); 2× is reserved for small marks, where the bytes are cheap (a `size-12` avatar ships 96×96). Two consequences:
   - When several crops share one column the **width is the binding constraint, not the aspect** — keep the width identical across every option and vary only the height (media_s2: `700×700` / `700×525` / `700×933` / `700×394`).
   - A component destined for a **nested region renders far narrower than standalone** — Insight Body's `max-w-4xl` article column puts a 46% image near 412px. Size for the widest realistic placement; don't double it to cover both.
