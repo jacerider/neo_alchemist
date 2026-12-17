@@ -4635,7 +4635,7 @@
     }
     if (button.getAttribute('aria-disabled') === 'true') {
       if (button.dataset.reason) {
-        Drupal.neoAlchemist?.toast?.(button.dataset.reason, 'status');
+        Drupal.neoAlchemist?.toast?.(Drupal.checkPlain(button.dataset.reason), 'status');
       }
       return;
     }

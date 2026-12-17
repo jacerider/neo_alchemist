@@ -2830,8 +2830,14 @@
    * The editor's own message area (html--neo-alchemist.html.twig), centred
    * over the canvas rather than across the header, so a toast never hides the
    * bar whose action it is reporting on. Errors stay twice as long.
+   *
+   * `html` is a message as Drupal.t() makes it and Drupal.Message takes it:
+   * HTML, its placeholders escaped. Only its text is shown. Set as text it
+   * read "Deleted Image &amp; Text".
    */
-  function toast(text: string, type: 'status' | 'error' = 'status', action?: { label: string; run: () => void }): void {
+  function toast(html: string, type: 'status' | 'error' = 'status', action?: { label: string; run: () => void }): void {
+    // An inert document: nothing in the message loads or runs.
+    const text = new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '';
     const messagesWrapper = document.querySelector('.alchemist-messages');
     if (!messagesWrapper) {
       return;

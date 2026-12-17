@@ -2,6 +2,8 @@
 
 namespace Drupal\neo_alchemist\Ajax;
 
+use Drupal\Component\Render\MarkupInterface;
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Ajax\CommandInterface;
 
 /**
@@ -21,7 +23,7 @@ class InstanceComponentManageToastCommand implements CommandInterface {
    * Constructs the command.
    *
    * @param \Drupal\Component\Render\MarkupInterface|string $message
-   *   The message, as plain text.
+   *   The message: markup, such as t() gives, or plain text.
    * @param string $type
    *   The kind of toast: 'status' or 'error'.
    */
@@ -34,9 +36,15 @@ class InstanceComponentManageToastCommand implements CommandInterface {
    * {@inheritdoc}
    */
   public function render() {
+    // The toast takes HTML and shows only its text. Markup is HTML already;
+    // shown as text it read "Undid Image &amp; Text". Plain text is escaped,
+    // so an "&" in it is not taken for the start of an entity.
+    $message = $this->message instanceof MarkupInterface
+      ? (string) $this->message
+      : Html::escape((string) $this->message);
     return [
       'command' => 'neoAlchemistToast',
-      'message' => (string) $this->message,
+      'message' => $message,
       'type' => $this->type,
     ];
   }

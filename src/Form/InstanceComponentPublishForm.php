@@ -113,7 +113,9 @@ class InstanceComponentPublishForm extends EntityConfirmFormBase {
         '#weight' => -10,
         '#attributes' => ['class' => ['messages', 'messages--warning']],
         'text' => [
-          '#plain_text' => $this->t('These components still show sample content: @components.', [
+          // Markup: @ escapes the labels already. As #plain_text it escaped
+          // them twice, and "Image & Text" read "Image &amp; Text".
+          '#markup' => $this->t('These components still show sample content: @components.', [
             '@components' => implode(', ', array_unique($leftovers)),
           ]),
         ],
