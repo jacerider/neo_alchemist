@@ -2,6 +2,7 @@
 
 namespace Drupal\neo_alchemist\Form;
 
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Ajax\AjaxResponse;
 use Drupal\Core\Ajax\RedirectCommand;
 use Drupal\Core\Ajax\ReplaceCommand;
@@ -31,6 +32,23 @@ use Drupal\neo_alchemist\ComponentManageHelper;
 trait StayOnCanvasTrait {
 
   use ComponentAjaxFormHelperTrait;
+
+  /**
+   * {@inheritdoc}
+   */
+  public function buildForm(array $form, FormStateInterface $form_state) {
+    $form = parent::buildForm($form, $form_state);
+    // A refused submit (a stale draft) replaces the form by its
+    // data-drupal-selector, which FormBuilder derives from #id: in an AJAX
+    // request a new random one, so the replace missed the form on screen and
+    // the dialog sat there saying nothing. A fixed #id keeps the selector
+    // the same across requests. The form only ever occurs once on a page.
+    // @todo Remove once https://www.drupal.org/node/2897377 is fixed.
+    if ($this->isAjax()) {
+      $form['#id'] = Html::getId($form_state->getBuildInfo()['form_id']);
+    }
+    return $form;
+  }
 
   /**
    * {@inheritdoc}

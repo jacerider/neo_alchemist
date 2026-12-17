@@ -96,10 +96,53 @@
     return state;
   }
 
+  // Each own write's versions, from → to. A refused Save re-renders its
+  // dialog with the version it submitted, so a write that landed while that
+  // Save was out is carried again when the form comes back.
+  const carried = new Map<string, string>();
+
+  /**
+   * Carry an open Save confirmation along with this session's own write.
+   *
+   * The confirmation holds the draft's version from when it opened, and a
+   * panel write moves that version: the SEO scores land after the layout
+   * write a Save with the inspector open makes first, often once the dialog
+   * is up. Its Save was then refused as a change from another tab. The store
+   * only takes a write at its current version, so one that went from `from`
+   * to `to` had nothing in between, and the dialog that loaded `from` saw all
+   * of it but this write. A colleague's write still leaves it behind.
+   */
+  function publishVersionCarry(from: number | null, to: number): void {
+    if (from === null) {
+      return;
+    }
+    carried.set(String(from), String(to));
+    publishVersionApply(document);
+  }
+
+  function publishVersionApply(context: Document | Element): void {
+    context.querySelectorAll<HTMLInputElement>('input[data-alchemist-draft-version="publish"]').forEach(input => {
+      let value = input.value;
+      while (carried.has(value)) {
+        value = carried.get(value)!;
+      }
+      input.value = value;
+    });
+  }
+
+  Drupal.behaviors.neoAlchemistPublishVersion = {
+    attach(context: Document | Element) {
+      if (carried.size) {
+        publishVersionApply(context);
+      }
+    },
+  };
+
   async function write(id: string, data: unknown): Promise<{ version: number; hasDraft: boolean }> {
     if (version === null) {
       await read(id);
     }
+    const sent = version;
     const response = await fetch(settings[id].url, {
       method: 'POST',
       credentials: 'same-origin',
@@ -108,7 +151,7 @@
         'Content-Type': 'application/json',
         'X-CSRF-Token': await token(),
       },
-      body: JSON.stringify({ data: data === undefined ? null : data, version }),
+      body: JSON.stringify({ data: data === undefined ? null : data, version: sent }),
     });
     const body = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -124,6 +167,7 @@
       error.status = response.status;
       throw error;
     }
+    publishVersionCarry(sent, body.version);
     version = body.version;
     messageShow(id, null);
     if (typeof body.operations === 'string') {

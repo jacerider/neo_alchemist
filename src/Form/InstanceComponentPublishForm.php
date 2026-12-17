@@ -125,6 +125,10 @@ class InstanceComponentPublishForm extends EntityConfirmFormBase {
     // publisher sat here — is refused rather than releasing a version they
     // never saw.
     $form['draft_version'] = $this->draftVersionField($this->fieldItem->draftVersion());
+    // This session's own panel writes move the draft's version too: the SEO
+    // scores land after the layout write that a Save with the inspector open
+    // makes first. panels.ts carries this field along with them.
+    $form['draft_version']['#attributes']['data-alchemist-draft-version'] = 'publish';
     return $form;
   }
 
