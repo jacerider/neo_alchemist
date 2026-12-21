@@ -50,6 +50,14 @@
   .form-item {
     overflow-wrap: anywhere;
   }
+
+  /* CKEditor's Styles dropdown is a grid of three fixed 120px columns, wider
+     than the inspector, and it opens inside the pane, which clips it. Two
+     columns fit. CKEditor picks the side to open on by the window rather than
+     by the pane, so the height is held low enough for either side: at its own
+     470px it flipped up, behind the inspector's header. The rest scrolls. */
+  --ck-style-panel-columns: 2;
+  --ck-style-panel-max-height: min(470px, 30vh);
 }
 
 /* The editor form as three bands: header, fields, footer.
