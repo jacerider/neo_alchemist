@@ -61,6 +61,10 @@
   .ck.ck-editor__top {
     position: sticky;
     top: 0;
+    /* Sticky makes this a layer, dropdowns included. Left at auto it paints
+       under any positioned widget in the content: a horizontal line showed
+       through an open dropdown. */
+    z-index: 1;
     border-bottom: 1px solid rgba(var(--color-neutral-300));
   }
 
