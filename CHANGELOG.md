@@ -1,5 +1,11 @@
 # Changelog
 
+## Reading a component after changing it gives the change
+
+**`getComponent()` kept handing out the instance from before a write.** After `updateComponent()`,
+`relocateComponent()` or `setValue()` on the same item it still held the old values and place. Code
+that wrote and then read in one request, such as a check after an edit, saw stale content.
+
 ## A component can be created without a description
 
 **`Component::create()` without a `description` crashed on save.** It also left config behind that

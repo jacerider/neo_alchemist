@@ -729,6 +729,23 @@ class ComponentTreeItem extends FieldItemBase implements RenderableInterface, Co
   }
 
   /**
+   * Drops built instances, so the next read builds them from what is stored.
+   *
+   * An instance holds the values and place it was built with. One handed out
+   * before a write keeps them; ::getComponent() must not hand it out again.
+   *
+   * @param string|null $uuid
+   *   The instance that changed, or NULL for all of them.
+   */
+  protected function forgetComponents(?string $uuid = NULL): void {
+    $this->components = $uuid === NULL ? [] : array_filter(
+      $this->components,
+      fn (string $key) => !str_starts_with($key, $uuid . ':'),
+      ARRAY_FILTER_USE_KEY,
+    );
+  }
+
+  /**
    * Retrieves the component instances.
    *
    * @param string $parentUuid
@@ -807,7 +824,9 @@ class ComponentTreeItem extends FieldItemBase implements RenderableInterface, Co
    * @see \Drupal\neo_alchemist\Plugin\DataType\ComponentTreeStructure::relocateComponent()
    */
   public function relocateComponent(string $uuid, ?string $parentUuid = NULL, ?string $slot = NULL, ?string $siblingUuid = NULL, string $position = 'after'): bool {
-    return $this->getTreeStructure()->relocateComponent($uuid, $parentUuid ?: ComponentTreeStructure::ROOT_UUID, $slot ?: NULL, $siblingUuid ?: NULL, $position);
+    $moved = $this->getTreeStructure()->relocateComponent($uuid, $parentUuid ?: ComponentTreeStructure::ROOT_UUID, $slot ?: NULL, $siblingUuid ?: NULL, $position);
+    $this->forgetComponents($uuid);
+    return $moved;
   }
 
   /**
@@ -874,6 +893,7 @@ class ComponentTreeItem extends FieldItemBase implements RenderableInterface, Co
     $props = $this->get('props');
     assert($props instanceof ComponentPropsValues);
     $props->setComponent($uuid, $propValues);
+    $this->forgetComponents($uuid);
     return $this;
   }
 
@@ -1273,6 +1293,7 @@ class ComponentTreeItem extends FieldItemBase implements RenderableInterface, Co
       // Store the exact values passed in to be assigned to the contained
       // properties.
       $this->values = $values;
+      $this->forgetComponents();
       // Assign the values to the contained properties.
       // Both are JSON objects keyed by uuid. An empty PHP array would encode
       // as a JSON list (`[]`), which the props property rejects: a field
