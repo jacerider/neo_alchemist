@@ -1,5 +1,10 @@
 # Changelog
 
+## A component can be created without a description
+
+**`Component::create()` without a `description` crashed on save.** It also left config behind that
+could not be loaded, which broke every list of components. The description now defaults to empty.
+
 ## A new component's config no longer changes on its second save
 
 **Saving a component nobody had edited showed up as a config difference.** The first save stored

@@ -92,6 +92,21 @@ class ComponentSaveIdempotenceTest extends KernelTestBase {
   }
 
   /**
+   * A component created without a description can be saved and loaded.
+   */
+  public function testDescriptionIsOptional(): void {
+    Component::create([
+      'id' => 'na_array_required',
+      'label' => 'No description',
+      'component' => 'neo_alchemist_test:na_array_required',
+    ])->save();
+
+    $storage = $this->container->get('entity_type.manager')->getStorage('neo_component');
+    $storage->resetCache(['na_array_required']);
+    $this->assertSame('', $storage->load('na_array_required')->getDescription());
+  }
+
+  /**
    * A stale schema snapshot is refreshed on save.
    *
    * The snapshot used to be re-stored only when a prop changed, so a change

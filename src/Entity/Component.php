@@ -132,7 +132,7 @@ class Component extends ConfigEntityBase implements ComponentInterface {
    *
    * @var string
    */
-  protected string $description;
+  protected string $description = '';
 
   /**
    * The component group.
