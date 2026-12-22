@@ -1489,7 +1489,25 @@ class Component extends ConfigEntityBase implements ComponentInterface {
         $this->set('schema', Json::encode($this->getComponentSchema()));
       }
     }
+    $this->refreshPropFieldTypes();
     parent::preSave($storage);
+  }
+
+  /**
+   * Stores the field type each prop has with its final value plugins.
+   *
+   * A value plugin sets the field type while its shape is built, and the
+   * shapes a save works on were built before that save added or removed any
+   * plugins. The settings are complete by now, so shapes built from them give
+   * the type the next load will use.
+   */
+  protected function refreshPropFieldTypes(): void {
+    $this->invalidateDerivedSettings();
+    foreach ($this->getPropShapes() as $shape) {
+      if (isset($this->settings['props'][$shape->getName()])) {
+        $this->settings['props'][$shape->getName()]['field_type'] = $shape->getFieldType();
+      }
+    }
   }
 
   /**

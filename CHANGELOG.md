@@ -1,5 +1,13 @@
 # Changelog
 
+## A new component's config no longer changes on its second save
+
+**Saving a component nobody had edited showed up as a config difference.** The first save stored
+`field_type` before the prop's value plugin had set it, so rich text was recorded as `string_long`
+and an image as `map`; the next save corrected them to `text_long` and `entity_reference`. The first
+save now stores the right type. Components saved only once keep the old type until they are next
+saved.
+
 ## "Drop the item when this is empty" keeps an item whose reference was left blank
 
 **Text-only items disappeared.** The option is meant to remove an item whose nested list was

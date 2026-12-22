@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\neo_alchemist\Kernel;
 
+use Drupal\filter\Entity\FilterFormat;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\neo_alchemist\Entity\Component;
 use PHPUnit\Framework\Attributes\Group;
@@ -28,6 +29,8 @@ class ComponentSaveIdempotenceTest extends KernelTestBase {
   protected static $modules = [
     'system',
     'user',
+    'filter',
+    'text',
     'neo_settings',
     'neo_alchemist',
     'neo_alchemist_test',
@@ -66,6 +69,26 @@ class ComponentSaveIdempotenceTest extends KernelTestBase {
     $storage->load('na_array_required')->save();
 
     $this->assertSame($before, $this->rawConfig('na_array_required'), 'A plain resave changed the stored component.');
+  }
+
+  /**
+   * A value plugin's field type is in the config from the first save.
+   *
+   * The plugin sets it while its shape is built, and a first save built the
+   * shapes before it added their plugins. It stored the shape's default and
+   * the second save the real type, so saving a component nobody had changed
+   * showed up as a config difference.
+   */
+  public function testFieldTypeIsSettledByTheFirstSave(): void {
+    FilterFormat::create(['format' => 'plain', 'name' => 'Plain'])->save();
+    $this->createComponent('na_markup');
+    $before = $this->rawConfig('na_markup');
+    $this->assertSame('text_long', $before['settings']['props']['body']['field_type']);
+
+    $storage = $this->container->get('entity_type.manager')->getStorage('neo_component');
+    $storage->resetCache(['na_markup']);
+    $storage->load('na_markup')->save();
+    $this->assertSame($before, $this->rawConfig('na_markup'));
   }
 
   /**
