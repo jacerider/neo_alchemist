@@ -69,8 +69,8 @@ final class ComponentPropValueNormalizer {
    *   The values with every raw prop converted to `{ref, value}`.
    *
    * @throws \InvalidArgumentException
-   *   When a raw prop is not declared by the component, or its value cannot be
-   *   stored by the prop's shape.
+   *   When a raw prop is not declared by the component, its value cannot be
+   *   stored by the prop's shape, or props are not under `props`.
    */
   public function normalize(ComponentInterface $component, array $propValues): array {
     if (!$this->hasRawProps($propValues)) {
@@ -87,6 +87,12 @@ final class ComponentPropValueNormalizer {
       throw new \InvalidArgumentException(sprintf('Cannot convert raw prop values: component "%s" does not exist.', $component->id()));
     }
     $shapes = $fresh->getPropShapes();
+    if (!isset($propValues['props'])) {
+      if ($misplaced = array_intersect_key($propValues, $shapes)) {
+        throw new \InvalidArgumentException(sprintf('Prop values for component "%s" belong under "props": %s.', $component->id(), implode(', ', array_keys($misplaced))));
+      }
+      return $propValues;
+    }
     foreach ($propValues['props'] as $propName => $entry) {
       if (!$this->isRaw($entry)) {
         continue;
@@ -121,7 +127,8 @@ final class ComponentPropValueNormalizer {
    * Whether any prop in a placement's values is raw.
    *
    * Cheap, and needs no component: callers use it to skip loading one for the
-   * stored-form writes that make up nearly every call.
+   * stored-form writes that make up nearly every call. Values with no `props`
+   * key count as raw, so that ::normalize() can refuse props left outside it.
    *
    * @param array $propValues
    *   The placement's values.
@@ -130,7 +137,10 @@ final class ComponentPropValueNormalizer {
    *   TRUE when at least one prop needs ::normalize().
    */
   public function hasRawProps(array $propValues): bool {
-    if (empty($propValues['props']) || !is_array($propValues['props'])) {
+    if (!isset($propValues['props'])) {
+      return array_diff_key($propValues, ['status' => TRUE, 'props' => TRUE]) !== [];
+    }
+    if (!is_array($propValues['props'])) {
       return FALSE;
     }
     foreach ($propValues['props'] as $entry) {

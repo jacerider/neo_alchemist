@@ -8,6 +8,12 @@ and an image as `map`; the next save corrected them to `text_long` and `entity_r
 save now stores the right type. Components saved only once keep the old type until they are next
 saved.
 
+## Prop values written outside `props` are refused
+
+**`addComponent($uuid, 'hero_s1', ['title' => 'Text'])` stored nothing useful.** A placement's values
+belong under `props`, and without that key the component rendered as if it had been given none.
+`addComponent()` and `updateComponent()` now throw and name the props they were given.
+
 ## "Drop the item when this is empty" keeps an item whose reference was left blank
 
 **Text-only items disappeared.** The option is meant to remove an item whose nested list was

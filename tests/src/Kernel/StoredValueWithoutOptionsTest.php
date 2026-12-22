@@ -424,4 +424,29 @@ class StoredValueWithoutOptionsTest extends KernelTestBase {
     }
   }
 
+  /**
+   * Props passed without the `props` key around them are refused.
+   *
+   * They used to be stored where nothing reads them, so the component rendered
+   * as if it had been given no values at all.
+   */
+  public function testPropsWithoutTheirWrapperThrow(): void {
+    $normalizer = $this->container->get('neo_alchemist.prop_value_normalizer');
+    foreach ([['text' => 'x'], ['status' => 1, 'text' => ['ref' => 'string', 'value' => ['value' => 'x']]]] as $values) {
+      $this->assertTrue($normalizer->hasRawProps($values));
+      try {
+        $normalizer->normalize($this->load(), $values);
+        $this->fail('Props outside the "props" key were accepted.');
+      }
+      catch (\InvalidArgumentException $e) {
+        $this->assertStringContainsString('under "props"', $e->getMessage());
+      }
+    }
+    foreach ([[], ['status' => 0], ['status' => 1, 'props' => []]] as $values) {
+      $this->assertFalse($normalizer->hasRawProps($values));
+    }
+    // Anything that is not one of the component's props is still kept.
+    $this->assertSame(['note' => 'x'], $normalizer->normalize($this->load(), ['note' => 'x']));
+  }
+
 }
